@@ -43,9 +43,10 @@
       tip.textContent = text;
       tip.className = warn ? "warn" : "";
     }
-    function tryOpen(port) {
-      const actual = port || FALLBACK_PORT;
-      const target = `http://${location.hostname}:${actual}/`;
+    function tryOpen(data) {
+      const external = String((data && data.external_url) || "").trim();
+      const actual = Number(data && data.port) || FALLBACK_PORT;
+      const target = external || `http://${location.hostname}:${actual}/`;
       document.getElementById("link").href = target;
       showTip(`正在打开 ${target}`, false);
       // 先探一下端口能不能连上（跨源只能用 no-cors，只关心成功/失败）。
@@ -62,17 +63,19 @@
             ? " 当前页面是 https，浏览器也可能拦截到 http 的连接。"
             : "";
           showTip(
-            `连不上 ${target}。可能是端口 ${actual} 没有放行：` +
-            "云服务器在安全组放行入站 TCP，Windows 在防火墙添加对应入站规则；" +
-            `也可能插件刚改完端口还没重载。${extra}`,
+            external
+              ? `连不上 ${target}。检查域名反代和隧道是否正常，或插件刚改完配置还没重载。`
+              : `连不上 ${target}。可能是端口 ${actual} 没有放行：` +
+                "云服务器在安全组放行入站 TCP，Windows 在防火墙添加对应入站规则；" +
+                `也可能插件刚改完端口还没重载。${extra}`,
             true,
           );
         });
     }
     fetch("./port.json", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
-      .then((data) => tryOpen(Number(data && data.port) || 0))
-      .catch(() => tryOpen(0));
+      .then((data) => tryOpen(data || {}))
+      .catch(() => tryOpen({}));
   </script>
 </body>
 </html>

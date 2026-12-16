@@ -105,21 +105,10 @@ class StorageMixin:
         return f"{scheme}://{host}{root_path}/{self._prefix()}/index.html"
 
     def _panel_url(self) -> str:
-        """控制台地址：优先外部地址配置；https 反代时不拼端口；否则沿用访问者主机名+服务端口。"""
+        """控制台地址：优先外部地址配置；否则沿用访问者主机名+服务端口。"""
         external = str(self._cfg("panel_external_url", "") or "").strip()
         if external:
             return external if external.endswith("/") else external + "/"
-        forwarded_proto = str(request.headers.get("x-forwarded-proto") or "")
-        forwarded_port = str(request.headers.get("x-forwarded-port") or "")
-        if forwarded_proto == "https" and forwarded_port in ("", "443"):
-            host = str(
-                request.headers.get("x-forwarded-host")
-                or request.headers.get("host")
-                or ""
-            ).split(",")[0].strip()
-            hostname = host.split("]")[0] + "]" if host.startswith("[") else host.split(":")[0]
-            if hostname:
-                return f"https://{hostname}/"
         host = str(
             request.headers.get("x-forwarded-host")
             or request.headers.get("host")
@@ -348,7 +337,12 @@ class StorageMixin:
         try:
             self._write_json(
                 PLUGIN_ROOT / "pages" / "panel" / "port.json",
-                {"port": int(self.server_port or 0)},
+                {
+                    "port": int(self.server_port or 0),
+                    "external_url": str(
+                        self._cfg("panel_external_url", "") or ""
+                    ).strip(),
+                },
             )
         except OSError as exc:
             logger.warning(f"大肥鱼的小屋写入面板端口失败: {exc}")

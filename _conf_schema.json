@@ -5,6 +5,12 @@
         "default": false,
         "hint": "开启后，非管理员的消息不会触发壁纸动作、回复延迟与动画；默认关闭，所有用户都可触发。"
     },
+    "market_proxy": {
+        "description": "主题市场代理",
+        "type": "string",
+        "default": "http://127.0.0.1:7890",
+        "hint": "主题市场列表/下载/上传走的代理，默认本机 7890（FlClash/mihomo 混合端口）。留空直连；代理端口不通时自动回退直连。"
+    },
     "panel_port": {
         "description": "控制台端口",
         "type": "int",

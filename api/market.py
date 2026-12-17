@@ -26,7 +26,7 @@ class MarketApiMixin:
         req = urllib.request.Request(url, headers=headers, method="GET")
         chunks: list[bytes] = []
         try:
-            with urllib.request.urlopen(req, timeout=300) as resp:
+            with self._urlopen_market(req, timeout=300) as resp:
                 try:
                     total = int(resp.headers.get("Content-Length") or total_hint or 0)
                 except (TypeError, ValueError):
